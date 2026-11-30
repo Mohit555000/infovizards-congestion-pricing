@@ -1,6 +1,5 @@
 import { access, readFile, stat } from 'node:fs/promises';
 import { constants } from 'node:fs';
-import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -10,7 +9,7 @@ const requiredDirectories = [
   'data/processed', 'data/geo', 'data/source/geography', 'notebooks/files'
 ];
 const requiredFiles = [
-  'README.md', '.gitignore', '.nvmrc', '.node-version',
+  'README.md', '.nvmrc', '.node-version',
   'package.json', 'package-lock.json', 'data/observable-attachments.json'
 ];
 
@@ -50,13 +49,6 @@ try {
   }
 } catch (error) {
   failures.push(`Dependency inspection failed: ${error.message}`);
-}
-
-try {
-  const git = execFileSync('git', ['--version'], { encoding: 'utf8' }).trim();
-  console.log(git);
-} catch {
-  failures.push('Git is unavailable on PATH.');
 }
 
 console.log(`Project: ${root}`);

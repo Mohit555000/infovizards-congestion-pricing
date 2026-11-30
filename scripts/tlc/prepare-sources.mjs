@@ -1,4 +1,4 @@
-import {mkdir} from 'node:fs/promises';
+import {mkdir, stat} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {DuckDBInstance} from '@duckdb/node-api';
@@ -33,7 +33,13 @@ try {
     await connection.run('SET http_retries=0');
     const tasks = all ? sourceTasks() : [{ service: 'yellow', month: '2024-03' }];
     for (const [i, { service, month }] of tasks.entries()) {
-      console.log(`[${i + 1}/${tasks.length}] TLC input: ${service} ${month}`);
+      const sourceDirectory = path.join(cache, `${service}_${month}`);
+      const cached = await Promise.all(['normalized.parquet', 'source.json'].map(file =>
+        stat(path.join(sourceDirectory, file)).catch(error => {
+          if (error.code !== 'ENOENT') throw error;
+          return null;
+        })));
+      if (!cached.every(Boolean)) console.log(`Acquiring TLC source ${i + 1}/${tasks.length}: ${service} ${month}.`);
       try {
         const result = await acquire(connection, cache, service, month, false);
         console.log(`${result.cache_reused ? 'Verified cache' : 'Prepared source'}: ${result.file}`);

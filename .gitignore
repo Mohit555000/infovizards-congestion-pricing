@@ -1,4 +1,4 @@
-# Internal project records (never force-add).
+# Local project records.
 AGENTS.md
 PLAN.md
 STATUS.md
@@ -57,7 +57,7 @@ secrets/
 .idea/
 .DS_Store
 
-# Publication keeps the project report and the verified Observable data only.
+# Local notebooks and development tools.
 *.md
 !/README.md
 /notebooks/*
@@ -70,11 +70,12 @@ secrets/
 /src/viz/
 /scripts/notebooks/
 /tests/q[1-7].test.mjs
+/scripts/validate/git-safety.mjs
 /scripts/validate/audit-*
 /scripts/validate/preprocessing-audit*
 /scripts/validate/independent-source-checks.mjs
 
-# Frozen question outputs are public. Regenerated caches and run internals stay local.
+# Processed release files.
 /data/processed/mta/2025-01-05_2025-01-12/
 /data/processed/tlc/*
 !/data/processed/tlc/q[1-7]_*.csv
