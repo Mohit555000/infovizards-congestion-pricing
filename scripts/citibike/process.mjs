@@ -1,7 +1,7 @@
 import {exclusionSql} from '../../src/citibike/cleaning.mjs';
 import{DuckDBInstance}from'@duckdb/node-api';import{readFile,writeFile,mkdir,stat}from'node:fs/promises';import{csvFormat}from'd3';import{stationChange}from'../../src/citibike/methods.mjs';import{createHash}from'node:crypto';
 const root=process.cwd(),out=root+'/data/processed/citibike';await mkdir(out,{recursive:true});await mkdir(root+'/.cache/citibike/tmp',{recursive:true});
-const db=await DuckDBInstance.create(':memory:',{extension_directory:root+'/.cache/tlc/extensions',memory_limit:'1GB',threads:'2',temp_directory:root+'/.cache/citibike/tmp'});const c=await db.connect();const rows=async s=>(await c.runAndReadAll(s)).getRowObjectsJson();const save=async(n,r)=>{await writeFile(out+'/'+n+'.json',JSON.stringify(r,null,2)+'\n');await writeFile(out+'/'+n+'.csv',csvFormat(r)+'\n');};const q=s=>"'"+s.replaceAll("'","''")+"'";const runs=[];
+const db=await DuckDBInstance.create(':memory:',{extension_directory:root+'/.cache/tlc/extensions',autoinstall_known_extensions:'false',autoload_known_extensions:'false',memory_limit:'1GB',threads:'2',temp_directory:root+'/.cache/citibike/tmp'});const c=await db.connect();const rows=async s=>(await c.runAndReadAll(s)).getRowObjectsJson();const save=async(n,r)=>{await writeFile(out+'/'+n+'.json',JSON.stringify(r,null,2)+'\n');await writeFile(out+'/'+n+'.csv',csvFormat(r)+'\n');};const q=s=>"'"+s.replaceAll("'","''")+"'";const runs=[];
 try{
  await c.run('LOAD spatial');
  await c.run("CREATE TABLE zones AS SELECT CAST(LocationID AS INTEGER) AS zone_id,geom FROM ST_Read('data/geo/v1/taxi-zones.geojson')");

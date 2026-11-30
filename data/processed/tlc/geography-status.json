@@ -1,5 +1,6 @@
 {
-  "version": "official-cbd-v1-outside-review-2026-11-15",
+  "version": "q5-tlc-boundary-v2-2026-11-29",
+  "review_file": "data/geo/v1/q5-boundary-review.json",
   "verified_inside_ids": [
     4,
     12,
@@ -39,6 +40,18 @@
     246,
     249,
     261
+  ],
+  "north_adjacent_ids": [
+    140,
+    141,
+    142,
+    143,
+    237
+  ],
+  "east_river_adjacent_ids": [
+    33,
+    34,
+    66
   ],
   "ordinary_outside_ids": [
     1,
@@ -258,79 +271,67 @@
     263
   ],
   "adjacency_unresolved_ids": [
-    33,
-    34,
     43,
-    66,
-    140,
-    141,
-    142,
-    143,
-    145,
-    237
+    145
   ],
-  "candidate_labels_not_adopted": [
+  "reviewed_boundary_zones": [
     {
       "LocationID": 33,
       "zone": "Brooklyn Heights",
-      "candidate": "adjacent_across_river",
-      "status": "proposed_operational_adjacency"
+      "group": "river"
     },
     {
       "LocationID": 34,
       "zone": "Brooklyn Navy Yard",
-      "candidate": "adjacent_across_river",
-      "status": "proposed_operational_adjacency"
+      "group": "river"
     },
     {
       "LocationID": 43,
       "zone": "Central Park",
-      "candidate": "ambiguous_central_park",
-      "status": "ambiguous"
+      "group": "unresolved",
+      "reason": "NYC Parks places Central Park from 59th to 110th Street. The taxi zone spans the 60th Street boundary, and the available zone totals cannot distinguish trips to the southern edge from trips farther north in the park."
     },
     {
       "LocationID": 66,
       "zone": "DUMBO/Vinegar Hill",
-      "candidate": "adjacent_across_river",
-      "status": "proposed_operational_adjacency"
+      "group": "river"
     },
     {
       "LocationID": 140,
       "zone": "Lenox Hill East",
-      "candidate": "adjacent_north",
-      "status": "proposed_operational_adjacency"
+      "group": "north"
     },
     {
       "LocationID": 141,
       "zone": "Lenox Hill West",
-      "candidate": "adjacent_north",
-      "status": "proposed_operational_adjacency"
+      "group": "north"
     },
     {
       "LocationID": 142,
       "zone": "Lincoln Square East",
-      "candidate": "adjacent_north",
-      "status": "proposed_operational_adjacency"
+      "group": "north"
     },
     {
       "LocationID": 143,
       "zone": "Lincoln Square West",
-      "candidate": "adjacent_north",
-      "status": "proposed_operational_adjacency"
+      "group": "north"
     },
     {
       "LocationID": 145,
       "zone": "Long Island City/Hunters Point",
-      "candidate": "adjacent_across_river",
-      "status": "proposed_operational_adjacency"
+      "group": "unresolved",
+      "reason": "The taxi-zone footprint is within 500 m, while the advisory geofence is beyond 500 m. The boundary choice changes its proximity classification."
     },
     {
       "LocationID": 237,
       "zone": "Upper East Side South",
-      "candidate": "adjacent_north",
-      "status": "proposed_operational_adjacency"
+      "group": "north"
     }
   ],
-  "interpretation": "215ordinary outside under the existing frozen mapping; ten unresolved boundary/adjacency subgroup cases. Official nonmember union remains225. No proposed north/river membership adopted.",
-  "warning": "Official taxi-zone endpoint approximation, not road crossings or toll liability"
+  "rules": {
+    "north": "Nonmember Manhattan neighborhood with more than one US survey foot of shared edge with the official CBD taxi-zone union, positive advisory overlap covering less than half its area, and an interior representative point outside the advisory polygon.",
+    "river": "Nonmember Brooklyn or Queens zone with zero advisory overlap and a positive minimum polygon distance of at most 500 m to both the official CBD taxi-zone union and the advisory geofence.",
+    "scope": "The ten legacy candidates only. These are study-specific whole-zone endpoint categories. The 500 m threshold is operational."
+  },
+  "warning": "Operational groups of whole taxi-zone endpoints. Northern zones can partly overlap the advisory boundary. No trip routes, toll liability or displacement can be inferred."
 }

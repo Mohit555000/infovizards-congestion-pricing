@@ -4,7 +4,7 @@ import {csvFormat} from 'd3';
 import {SERVICES,YEARS,WINDOWS,literal as q,comparison,dailyReference} from './methods.mjs';
 import {query} from './processing.mjs';
 import {hashFile,save} from './source.mjs';
-import {groupFor,geographyStatus} from './geography.mjs';
+import {groupFor,geographyStatus,q5GeographyStatus,q5GroupIds} from './geography.mjs';
 export const TABLES=['q1_tlc_crz_daily','q2_tlc_hour_profile','q4_tlc_zone_change','q5_tlc_zone_group','q7_tlc_origin_borough'];
 export const key = (...parts)=>JSON.stringify(parts);
 const sum = values=>values.reduce((a,b)=>a+Number(b),0);
@@ -14,7 +14,66 @@ export function ratio(base,post,complete) {
   const status=base===null?'missing_baseline':post===null?'missing_post_period':!complete?'partial_coverage':base===0?'zero_baseline':'valid';
   return {base_trips:base,post_trips:post,abs_change:complete&&base!==null&&post!==null?post-base:null,pct_change:status==='valid'?100*(post-base)/base:null,comparison_status:status,baseline_status:base===null?'missing_baseline':base===0?'zero_baseline':'observed_positive'};
 }
-export async function generate(c,staging,manifests,zones,runId,previous) {
+const q5WindowFields = [
+  'schema_version','run_id','quality_status','missing_reason','geography_version','quality_flags','population',
+  'window_id','post_year','reference_year','comparison_rule','post_start','post_end','reference_start','reference_end',
+  'requested_months','matched_months','n_months','base_days','post_days','coverage_status','period_coverage_status'
+];
+const q5Nonspatial = ['nonspatial', 'missing', 'invalid'];
+
+function groupTripTotal(rows, field) {
+  const values = rows.map(row => row[field]);
+  if (values.every(value => value === null)) return null;
+  if (values.some(value => !Number.isSafeInteger(value) || value < 0)) {
+    throw new Error(`Invalid or partially missing Q4 count in ${field}`);
+  }
+  const total = sum(values);
+  if (!Number.isSafeInteger(total)) throw new Error(`Unsafe Q5 total in ${field}`);
+  return total;
+}
+
+export function regroupQ5(zoneRows, ledger) {
+  const zoneGroups = q5GroupIds(ledger);
+  const entries = Object.entries(zoneGroups).flatMap(([group, ids]) => ids.map(id => [id, group]));
+  const assignments = new Map(entries);
+  if (assignments.size !== entries.length) throw new Error('Q5 groups overlap');
+  const slices = Map.groupBy(zoneRows, row => key(row.service, row.window_id, row.post_year, row.metric));
+  return [...slices.values()].flatMap(slice => {
+    const zoneKeys = new Set(slice.map(row => key(row.LocationID, row.zone_status)));
+    if (zoneKeys.size !== slice.length || slice.length !== assignments.size + 4) {
+      throw new Error('Q4 comparison slice has duplicate or missing zones');
+    }
+    const grouped = Map.groupBy(slice, row => {
+      const group = assignments.get(row.LocationID);
+      if (row.zone_status === 'spatial' && group) return group;
+      if (q5Nonspatial.includes(row.zone_status) && !group) return row.zone_status;
+      throw new Error(`Q4 zone lacks a Q5 assignment: ${row.LocationID}`);
+    });
+    for (const [group, ids] of Object.entries(zoneGroups)) {
+      if (ids.length !== (grouped.get(group)?.length ?? 0)) throw new Error(`Incomplete Q5 geography: ${group}`);
+    }
+    const first = slice[0];
+    const metadata = Object.fromEntries(q5WindowFields.map(field => [field, first[field]]));
+    metadata.geography_version = ledger.version;
+    return [...grouped].map(([group, rows]) => ({
+      ...metadata,
+      ...ratio(groupTripTotal(rows, 'base_trips'), groupTripTotal(rows, 'post_trips'),
+        metadata.period_coverage_status === 'complete_approved_sources'),
+      service: first.service,
+      metric: first.metric,
+      zone_group: group,
+      n_zones: rows.length,
+      n_observed_zones: rows.filter(row => (row.base_trips ?? 0) + (row.post_trips ?? 0) > 0).length,
+      n_low_volume_zones: rows.filter(row => row.low_volume === true).length,
+      classification_status: group === 'unresolved' ? 'unresolved_boundary_or_adjacency'
+        : group === 'outside' ? 'ordinary_outside_existing_mapping'
+        : ['north', 'river'].includes(group) ? 'reviewed_operational_adjacency' : 'verified_or_explicit_unknown',
+      unresolved_zone_ids: group === 'unresolved' ? zoneGroups.unresolved : []
+    }));
+  });
+}
+
+export async function generate(c,staging,manifests,zones,runId,previous,q5Review) {
   const paths=manifests.map(m=>path.resolve(staging,m.events_file)),crzPaths=manifests.map(m=>path.resolve(staging,m.crz_file));
   if(!paths.length)throw new Error('No successfully processed sources');
   await c.run(`CREATE OR REPLACE TEMP TABLE all_events AS SELECT * FROM read_parquet([${paths.map(q).join(',')}])`);
@@ -66,7 +125,6 @@ export async function generate(c,staging,manifests,zones,runId,previous) {
       {LocationID:null,zone:'Missing zone ID',borough:null,zone_status:'missing',zone_group:'missing'},
       {LocationID:null,zone:'Invalid zone ID',borough:null,zone_status:'invalid',zone_group:'invalid'}];
     for(const year of [2025,2026])for(const metric of ['pickup','dropoff']){
-      const grouped=new Map();
       for(const z of zoneList){
         const base=zoneAmount(2024,metric,z),post=zoneAmount(year,metric,z),both=base!==null&&post!==null;
         const comp=comparison(base,post,months.length,{basePresent:base!==null,postPresent:post!==null,complete:both});
@@ -74,11 +132,7 @@ export async function generate(c,staging,manifests,zones,runId,previous) {
           LocationID:z.LocationID,zone_status:z.zone_status,zone:z.zone,borough:z.borough,zone_group:z.zone_group,threshold:1000,
           adjacency_status:z.zone_group==='unresolved'?'unresolved':z.zone_group==='outside'?'ordinary_outside_existing_mapping':'not_applicable'};
         outputs.q4_tlc_zone_change.push(row);
-        const g=grouped.get(z.zone_group)??{base:0,post:0,n:0,observed:0,low:0,ids:[]};
-        if(base!==null)g.base+=base;if(post!==null)g.post+=post;g.n++;if((base??0)+(post??0)>0)g.observed++;if(comp.low_volume)g.low++;if(z.LocationID!==null)g.ids.push(z.LocationID);grouped.set(z.zone_group,g);
       }
-      for(const [group,g] of grouped)outputs.q5_tlc_zone_group.push({...windowMeta(service,year,months),...ratio(complete(service,2024)?g.base:null,complete(service,year)?g.post:null,complete(service,2024)&&complete(service,year)),service,metric,zone_group:group,n_zones:g.n,n_observed_zones:g.observed,n_low_volume_zones:g.low,
-        classification_status:group==='unresolved'?'unresolved_boundary_or_adjacency':group==='outside'?'ordinary_outside_existing_mapping':'verified_or_explicit_unknown',unresolved_zone_ids:group==='unresolved'?g.ids:[]});
     }
     for(const year of YEARS)for(let dow=1;dow<=7;dow++){
       const days=datesFor(year,months).filter(d=>(new Date(d+'T00:00:00Z').getUTCDay()||7)===dow),profile=[];
@@ -101,6 +155,9 @@ export async function generate(c,staging,manifests,zones,runId,previous) {
   }
   const ref=new Map(outputs.q2_tlc_hour_profile.filter(r=>r.year===2024).map(r=>[key(r.window_id,r.service,r.iso_weekday,r.hour),r.avg_trips_entering_per_day]));
   for(const r of outputs.q2_tlc_hour_profile){r.reference_avg=r.year===2024?null:ref.get(key(r.window_id,r.service,r.iso_weekday,r.hour));r.difference_trips_per_day=r.avg_trips_entering_per_day!==null&&r.reference_avg!==null?r.avg_trips_entering_per_day-r.reference_avg:null;}
+  const geography=geographyStatus(zones);
+  const q5Geography=q5Review ? q5GeographyStatus(zones,q5Review) : geography;
+  outputs.q5_tlc_zone_group = regroupQ5(outputs.q4_tlc_zone_change, q5Geography);
   const files=[];
   for(const [name,rows]of Object.entries(outputs)){
     // Deterministic construction order and numeric values; no display rounding.
@@ -117,9 +174,8 @@ export async function generate(c,staging,manifests,zones,runId,previous) {
     const before=oldMap.get(oldKey(r));return {window_id:r.window_id,post_year:r.post_year,service:r.service,metric:r.metric,LocationID:r.LocationID,old_base:before.base_trips,new_base:r.base_trips,base_difference:before.base_trips!==null&&r.base_trips!==null?r.base_trips-before.base_trips:null,old_post:before.post_trips,new_post:r.post_trips,post_difference:before.post_trips!==null&&r.post_trips!==null?r.post_trips-before.post_trips:null,old_status:before.comparison_status,new_status:r.comparison_status};
   });
   await save(path.join(staging,'previous-comparison.json'),differences);
-  const geography=geographyStatus(zones);
-  await save(path.join(staging,'geography-status.json'),geography);
-  return {outputs,files,zoneTotals,crzHours,geography,differences};
+  await save(path.join(staging,'geography-status.json'),q5Geography);
+  return {outputs,files,zoneTotals,crzHours,geography,q5Geography,differences};
 }
 
 export async function compareCompletion(staging, previousStage, outputs) {
@@ -129,7 +185,7 @@ export async function compareCompletion(staging, previousStage, outputs) {
     const before=JSON.parse(await readFile(path.join(previousStage,`${name}.json`),'utf8')),after=outputs[name];
     let unchanged=0,filled=0;
     if(name==='q5_tlc_zone_group'){
-      const coarsen=rows=>{const totals=new Map();for(const r of rows){const group=['outside','unresolved','outside_crz_adjacency_unresolved'].includes(r.zone_group)?'all_official_nonmembers':r.zone_group;
+      const coarsen=rows=>{const totals=new Map();for(const r of rows){const group=['outside','north','river','unresolved','outside_crz_adjacency_unresolved'].includes(r.zone_group)?'all_official_nonmembers':r.zone_group;
         const k=key(r.window_id,r.post_year,r.service,r.metric,group),v=totals.get(k)??{base:0,post:0};
         v.base=r.base_trips===null?null:v.base===null?null:v.base+r.base_trips;v.post=r.post_trips===null?null:v.post===null?null:v.post+r.post_trips;totals.set(k,v);}return totals;};
       const old=coarsen(before),next=coarsen(after);
@@ -141,6 +197,6 @@ export async function compareCompletion(staging, previousStage, outputs) {
     }
     results.push({name,previous_rows:before.length,new_rows:after.length,unchanged_observed_count_fields:unchanged,missing_count_fields_now_observed:filled,status:'passed'});
   }
-  const report={status:'passed',previous_staging:previousStage,tables:results,interpretation:'Prior observed counts and2024baselines unchanged; previously missing2026HVFHV/combined fields become observed. Q5ordinaryoutside+unresolved equals prior225nonmember union; missing values were not treated as zero.'};
+  const report={status:'passed',previous_staging:previousStage,tables:results,interpretation:'Prior observed counts and2024baselines unchanged; previously missing2026HVFHV/combined fields become observed. Q5 nonmember counts reconcile to the prior 225-zone union; missing values were not treated as zero.'};
   await save(path.join(staging,'completion-comparison.json'),report);return report;
 }

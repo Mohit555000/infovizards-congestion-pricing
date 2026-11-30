@@ -6,6 +6,7 @@ import {TABLES,key,datesFor} from './outputs.mjs';
 import {SERVICES,YEARS,WINDOWS,literal as q,sourceTasks} from './methods.mjs';
 import {query} from './processing.mjs';
 import {save,hashFile} from './source.mjs';
+import {q5GroupIds} from './geography.mjs';
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} != ${b}`);
 export async function validate(c,dir,manifest) {
   const results=[],outputs={};
@@ -83,9 +84,29 @@ export async function validate(c,dir,manifest) {
   check('Q4 independently summed baseline/post totals and low-volume filter',()=>{
     for(const r of q4){assert.equal(r.base_trips,amount(r,2024));assert.equal(r.post_trips,amount(r,r.post_year));if(r.base_trips===null||r.post_trips===null){assert.equal(r.pct_change,null);assert.equal(r.comparison_status,r.base_trips===null?'missing_baseline':'missing_post_period');continue;}assert.equal(r.abs_change,r.post_trips-r.base_trips);close(r.avg_base_trips_per_month,r.base_trips/r.requested_months);assert.equal(r.low_volume,r.base_trips/r.requested_months<1000);if(r.base_trips/r.requested_months>=1000){close(r.pct_change,100*r.abs_change/r.base_trips);assert.equal(r.comparison_status,'valid');}else{assert.equal(r.pct_change,null);assert.equal(r.comparison_status,r.base_trips===0?'zero_baseline':'low_volume');}}
   });
-  const groupMap=new Map();for(const r of q4){const k=key(r.window_id,r.post_year,r.service,r.metric,r.zone_group),g=groupMap.get(k)??{base:0,post:0,n:0,low:0};g.base+=r.base_trips;g.post+=r.post_trips;g.n++;if(r.low_volume)g.low++;groupMap.set(k,g);}
+  const q5Geography=manifest.q5_geography??manifest.geography;
+  const groupIds=q5GroupIds(q5Geography);
+  const assignments=new Map(Object.entries(groupIds).flatMap(([group,ids])=>ids.map(id=>[id,group])));
+  const groupKey=r=>key(r.window_id,r.post_year,r.service,r.metric);
+  const q4Group=r=>r.zone_status==='spatial'?assignments.get(r.LocationID):r.zone_status;
+  const groupMap=Map.groupBy(q4,r=>key(groupKey(r),q4Group(r)));
   check('Q5 sums all Q4 counts before computing group percentages',()=>{
-    for(const r of q5){const g=groupMap.get(key(r.window_id,r.post_year,r.service,r.metric,r.zone_group));if(r.base_trips!==null)assert.equal(r.base_trips,g.base);if(r.post_trips!==null)assert.equal(r.post_trips,g.post);assert.equal(r.n_zones,g.n);assert.equal(r.n_low_volume_zones,g.low);if(r.base_trips!==null&&r.post_trips!==null&&g.base>0)close(r.pct_change,100*(g.post-g.base)/g.base);else assert.equal(r.pct_change,null);}
+    assert.equal(q5.length,groupMap.size);
+    for(const r of q5){
+      const members=groupMap.get(key(groupKey(r),r.zone_group));
+      assert.equal(r.n_zones,members.length);
+      assert.equal(r.n_low_volume_zones,members.filter(item=>item.low_volume).length);
+      for(const field of ['base_trips','post_trips']){
+        if(members.every(item=>item[field]===null))assert.equal(r[field],null);
+        else {
+          assert.ok(members.every(item=>Number.isSafeInteger(item[field])));
+          assert.equal(r[field],members.reduce((total,item)=>total+item[field],0));
+        }
+      }
+      if(r.base_trips>0&&r.post_trips!==null&&r.period_coverage_status==='complete_approved_sources'){
+        close(r.pct_change,100*(r.post_trips-r.base_trips)/r.base_trips);
+      }else assert.equal(r.pct_change,null);
+    }
   });
   const crzDaily=await query(c,"SELECT service,date,sum(trips) ending,sum(trips) FILTER(WHERE origin_class='outside') entering,sum(trips) FILTER(WHERE origin_class='unknown') AS unknown FROM validation_crz GROUP BY ALL");
   const directDaily=new Map(crzDaily.map(r=>[key(r.service,r.date),r]));
@@ -121,7 +142,12 @@ export async function validate(c,dir,manifest) {
     assert.equal(manifest.geography.verified_inside_ids.length,38);assert.equal(manifest.geography.ordinary_outside_ids.length,215);
     assert.deepEqual(manifest.geography.adjacency_unresolved_ids,[33,34,43,66,140,141,142,143,145,237]);
     assert.equal(new Set([...manifest.geography.verified_inside_ids,...manifest.geography.ordinary_outside_ids,...manifest.geography.adjacency_unresolved_ids]).size,263);
-    for(const r of q5.filter(r=>r.zone_group==='unresolved'))assert.equal(r.unresolved_zone_ids.length,10);
+    assert.equal(assignments.size,263);
+    assert.equal(Object.values(groupIds).flat().length,263);
+    for(const r of q5){
+      assert.equal(r.geography_version,q5Geography.version);
+      assert.deepEqual(r.unresolved_zone_ids,r.zone_group==='unresolved'?groupIds.unresolved:[]);
+    }
     for(const r of q4.filter(r=>r.LocationID!==null&&r.LocationID<=263)){const expected=manifest.geography.verified_inside_ids.includes(r.LocationID)?'inside':manifest.geography.ordinary_outside_ids.includes(r.LocationID)?'outside':'unresolved';assert.equal(r.zone_group,expected);}
   });
   for(const source of manifest.sources)for(const file of source.aggregate_files??[]){const actual=await hashFile(path.join(dir,file.path));check(`${file.path}: SHA-256`,()=>assert.equal(actual,file.sha256));}
@@ -136,6 +162,6 @@ export async function validate(c,dir,manifest) {
       assert.equal(diff,expected,JSON.stringify(r));
     }
   });
-  const report={status:results.every(r=>r.status==='passed')?'passed':'failed' ,checks:results,passed:results.filter(r=>r.status==='passed').length,failed:results.filter(r=>r.status==='failed').length,source_files:manifest.sources.length,source_rows:manifest.sources.reduce((n,s)=>n+Number(s.profile.source_rows),0),output_rows:Object.fromEntries(Object.entries(outputs).map(([n,r])=>[n,r.length])),dst_anomalies:eventDST,limitations:['Bounded observed-source completeness; vendor completeness and timestamp errors outside approved files cannot be certified','Official CBD taxi zones approximate road CRZ; ten boundary/adjacency subgroup cases remain unresolved;215ordinaryoutside under the existing mapping','Naive timestamp semantics; DST values preserved; primary hourly profile excludes flagged anomalies','Threshold1000/month is an approved display rule, not a statistical reliability guarantee']};
+  const report={status:results.every(r=>r.status==='passed')?'passed':'failed' ,checks:results,passed:results.filter(r=>r.status==='passed').length,failed:results.filter(r=>r.status==='failed').length,source_files:manifest.sources.length,source_rows:manifest.sources.reduce((n,s)=>n+Number(s.profile.source_rows),0),output_rows:Object.fromEntries(Object.entries(outputs).map(([n,r])=>[n,r.length])),dst_anomalies:eventDST,limitations:['Bounded observed-source completeness; vendor completeness and timestamp errors outside approved files cannot be certified','Official CBD taxi zones approximate the road CRZ; see the Q5 ledger for remaining boundary cases','Naive timestamp semantics; DST values preserved; primary hourly profile excludes flagged anomalies','Threshold1000/month is an approved display rule, not a statistical reliability guarantee']};
   await save(path.join(dir,'validation.json'),report);return report;
 }

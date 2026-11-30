@@ -8,7 +8,7 @@ NYU Information Visualization (CS-GY 6313 B), Fall 2026
 
 ## Project Overview
 
-New York City began tolling vehicles entering Manhattan's Congestion Relief Zone (CRZ) on January 5, 2025. The zone covers local streets at or below 60th Street, with exclusions for the FDR Drive, West Side Highway/Route 9A, and the Hugh L. Carey Tunnel connections to West Street. [MTA program overview](https://www.mta.info/document/131571)
+New York City began tolling vehicles entering Manhattan's Congestion Relief Zone (CRZ) on January 5, 2025. The zone covers local streets at or below 60th Street, with exclusions for the FDR Drive, West Side Highway/Route 9A, and the Hugh L. Carey Tunnel connections to West Street. [MTA program overview](https://www.mta.info/agency/bridges-and-tunnels/congestion-relief-zone)
 
 We examine how recorded vehicle entries, taxi and ride-hail activity, and Citi Bike trips changed around the zone. The charts show when and where those changes occurred and which patterns merit closer study.
 
@@ -37,7 +37,7 @@ We examine how recorded vehicle entries, taxi and ride-hail activity, and Citi B
 
 - **Tools and ingestion.** Node.js and npm run the pipeline. DuckDB reads Parquet and CSV, performs spatial joins, and computes aggregates. The MTA extractor pages through bounded Socrata queries and checks the dataset revision. The Citi Bike downloader validates archive integrity and inventories every CSV. D3 renders the charts in Observable.
 - **TLC event dates.** A pickup belongs to its recorded pickup month. A drop-off, including a trip ending in or entering the CRZ, belongs to its recorded drop-off month. Reading the adjacent source months captures cross-month records. The pipeline prevents rereading an identical source and retains separate records with identical trip attributes. It flags ambiguous or nonexistent local times around clock changes. The primary hourly profile excludes those flagged records and tracks exposure.
-- **Geography.** The MTA list identifies 38 CRZ taxi zones. A TLC entering trip must have a known pickup outside that set and a drop-off inside it. Missing, invalid, and nonspatial zone IDs remain separate. The taxi-zone approach approximates the road boundary. Q5 keeps ten unresolved boundary or adjacency zones in their own group. Citi Bike starts use spatial containment and retain ambiguous or unmatched points.
+- **Geography.** The MTA list identifies 38 CRZ taxi zones. A TLC entering trip must have a known pickup outside that set and a drop-off inside it. Missing, invalid, and nonspatial zone IDs remain separate. The taxi-zone approach approximates the road boundary. Q5 identifies five Manhattan north-edge zones by shared taxi-zone boundary and limited advisory-geofence overlap, and three East River zones within 500 metres of both boundary measures. Central Park and Long Island City/Hunters Point remain separate. Citi Bike starts use spatial containment and retain their original provisional groups.
 - **Aggregation and comparison.** MTA tables summarize daily, hourly, weekly, and monthly entries. Q1's MTA comparison uses a 364-day weekday alignment. Q2 and Q7 compare supported calendar months across 2025 and 2026. Q3 indexes weekly entries to the first four complete launch weeks. TLC uses matched periods in 2024 for both later years. Citi Bike compares each later May with May 2024. Service and group percentages use the combined counts before division.
 - **Cleaning and missing data.** Citi Bike cleaning removes exact duplicate rows and quarantines conflicting ride IDs. It also excludes missing ride IDs, invalid timestamps, nonpositive durations, and starts outside May. Missing or incomplete comparisons and zero denominators remain unavailable. Q4 suppresses percentage changes for zones with fewer than 1,000 baseline trips per month on average. Q6 suppresses station percentages below 100 baseline rides and requires a same-ID, same-zone match within the study's 100-metre stability screen. Coverage, counts, and control totals are checked before outputs are accepted.
 
@@ -49,13 +49,13 @@ We examine how recorded vehicle entries, taxi and ride-hail activity, and Citi B
 
 - **Daily traffic and timing.** From March through May, recorded MTA entries averaged 502,623 per day in 2025 and 486,607 in 2026, a decline of 3.2%. In March 2026, average weekday entries rose from 9,028 in the hour before the 5 a.m. peak boundary to 14,402 in the hour after it. The hourly counts show timing patterns across the boundary.
 - **Crossings.** In the week of October 26–November 1, 2026, Brooklyn Bridge had the largest absolute index change among cars, pickups, and vans, with an index of 78.8 against its launch baseline of 100. Lincoln Tunnel bus entries indexed at 163.1 for that week.
-- **Taxi zones.** In March–May 2026 compared with the same months of 2024, Corona zone 57 had the largest valid combined drop-off gain among mapped zones, up 36.9%. Across the same period, combined drop-offs fell 4.1% inside the CRZ and rose 10.9% in other outside zones. The ten unresolved zones rose 3.4% as a separate group.
+- **Taxi zones.** In March–May 2026 compared with the same months of 2024, Corona zone 57 had the largest valid combined drop-off gain among mapped zones, up 36.9%. Across the same period, combined drop-offs fell 4.1% inside the CRZ and rose 1.9% in the north-edge group, 4.8% in the East River group, and 10.9% in other outside zones.
 - **Citi Bike.** Recorded May ride starts inside the zone rose from 1,948,489 in 2024 to 2,150,097 in 2026, up 10.3%. The electric bike share inside the zone rose from 59.8% to 69.6%, and the casual rider share fell from 18.6% to 17.1%.
 - **Detection regions and pickup boroughs.** Brooklyn led the MTA detection regions in May 2026 at 118,830 entries per day. New Jersey had the largest drop from May 2025, down 7.0%. In the separate TLC comparison, March–May 2026 trips entering the zone from recorded Manhattan pickups outside it fell 4.3% versus 2024. Brooklyn pickup trips rose 2.4%.
 
 ## Limitations
 
-The MTA series begins at launch. TLC covers three months per year, and Citi Bike covers May only. Provider reporting, detector issues, changing station coverage, and seasonality affect the comparisons. The north and across-river TLC subgroup comparisons remain unresolved. Citi Bike adjacency labels are provisional, and station IDs and coordinates cannot establish historical identity or opening dates. MTA detection regions locate where entries were recorded, and TLC pickup boroughs locate recorded trip starts. The datasets use different measures and cannot identify individual mode shifts or isolate the effect of the toll.
+MTA entry records begin when tolling started on January 5, 2025, so there is no 2024 MTA comparison. TLC covers three months per year, and Citi Bike covers May only. Provider reporting, detector issues, changing station coverage, and seasonality affect the comparisons. The Q5 adjacency rule groups whole zones. Central Park straddles 60th Street, and Hunters Point’s proximity classification depends on which boundary is used. Citi Bike starts are assigned by point-in-polygon. Q6’s provisional across-river group includes Hunters Point under its taxi-zone-footprint distance rule. Station IDs and coordinates cannot establish historical identity or opening dates. MTA detection regions locate where entries were recorded, and TLC pickup boroughs locate recorded trip starts. TLC counts describe recorded endpoints. The separate datasets cannot establish toll-induced relocation, individual mode switching, or the causal effect of the toll.
 
 ## Repository Structure
 
@@ -65,78 +65,63 @@ The MTA series begins at launch. TLC covers three months per year, and Citi Bike
 | `data/source/geography/` and `data/geo/v1/` | Original geography snapshots and derived geometry and lookups |
 | `data/processed/` | Frozen analytical outputs with source and validation metadata |
 | `notebooks/files/` | Exact 16 CSV, JSON, and GeoJSON attachments used by the published notebook |
-| `data/observable-attachments.json` | Attachment names, corresponding analytical files, and SHA-256 checksums for Observable revision 178 |
+| `data/observable-attachments.json` | Attachment names, analytical sources, and SHA-256 checksums for published Observable revision 227 |
+| `data/snapshots/` | MTA query-response replay archive and SHA-256 checksum |
 | `tests/` | Preprocessing and validation tests |
 
 ## Reproducing the Analysis
 
-Use Node.js 24 LTS, npm 11 or newer, and `/usr/bin/unzip` for geography and Citi Bike. Run commands from the repository root. Source acquisition requires network access and several gigabytes of disk space.
-
-### Verify the release
+Use Node.js 24 LTS and npm 11 or newer. Run commands from the repository root.
 
 ```sh
-npm ci
-npm run check
-npm run check:mta
+npm run process:all
 ```
 
-These commands check the committed files and run the preprocessing tests. Tests that require a raw cache, regenerated intermediates, or the DuckDB spatial extension report a skip when those inputs are absent. The committed artifacts capture the source revisions used in the notebook. Regeneration may encounter revised source data, so keep the frozen outputs when reproducing the published charts.
+The default run installs locked npm dependencies if needed, checks the frozen geography and question files, and independently validates the MTA calculations. It reuses the release outputs and makes no research data requests. Use `npm test` for the software tests. On a Mac where the supported Node installation is under `/usr/local/bin`, prefix commands with `PATH=/usr/local/bin:$PATH` for the current session.
 
-### Set up DuckDB extensions for a regeneration run
+### Rebuild the frozen MTA tables offline
+
+The [MTA query-response snapshot](data/snapshots/mta-t6yz-b64h-r1794512751.json.gz) and [SHA-256 checksum](data/snapshots/mta-t6yz-b64h-r1794512751.json.gz.sha256) are included in the repository. Run these commands from the project root after installing the npm dependencies with `npm ci`.
 
 ```sh
-node --input-type=module <<'NODE'
-import {mkdir} from 'node:fs/promises';
-import {resolve} from 'node:path';
-import {DuckDBInstance} from '@duckdb/node-api';
-
-const extensionDirectory = resolve('.cache/tlc/extensions');
-await mkdir(extensionDirectory, {recursive: true});
-const db = await DuckDBInstance.create(':memory:', {extension_directory: extensionDirectory});
-const conn = await db.connect();
-try {
-  for (const extension of ['httpfs', 'spatial']) {
-    await conn.run("INSTALL " + extension + " FROM 'https://extensions.duckdb.org'");
-    await conn.run('LOAD ' + extension);
-  }
-} finally {
-  conn.closeSync();
-  db.closeSync();
-}
-NODE
+(cd data/snapshots && shasum -a 256 -c mta-t6yz-b64h-r1794512751.json.gz.sha256)
+npm run process:all -- --stage mta --mta-snapshot data/snapshots/mta-t6yz-b64h-r1794512751.json.gz
 ```
 
-### Geography, then MTA, TLC, and Citi Bike
+The run verifies every response against the frozen manifest, replays the queries locally and compares all 12 regenerated CSV and JSON files byte-for-byte. It prints the output directory under `.cache/preprocessing/run-*/data/processed/mta/`. With the team's original query cache in place, omit `--mta-snapshot`.
+
+The 609,722-byte archive covers January 5, 2025 through November 7, 2026 for Open NY dataset `t6yz-b64h`, revision `1794512751`, with responses retrieved November 15, 2026 UTC. It contains 55 exact cached Socrata responses with query URLs, timestamps, row counts and checksums. Most responses are source-side aggregates or controls. Two responses contain 442 raw observation sample rows, and one contains dataset metadata. A complete raw-record snapshot of the 6,967,296 source observations is unavailable. This archive reproduces the frozen analysis and does not support arbitrary raw-record queries.
+
+Archive SHA-256: `5370734197b95fe64e4f8912e9433c8cb3f7a69e7b5eb5f0037890bb09760e1a`.
+
+### Verify or rebuild the Q5 geography
+
+`node scripts/tlc/measure-q5-boundary.mjs` verifies the ten zone measurements from the frozen official files using the local DuckDB spatial extension. `node scripts/tlc/regroup-q5.mjs` rebuilds the Q5 CSV, JSON, and map ledger from the checked-in Q4 zone totals. It writes an isolated `.cache/q5-boundary/build-*/` directory and does not read raw trip records.
+
+### Rebuild with local inputs
 
 ```sh
-mkdir -p .cache/geo
-cp data/source/geography/* .cache/geo/
-node scripts/citibike/download-geography.mjs
-npm run process:geography
-
-npm run process:mta -- --start 2025-01-05 --end 2026-11-07
-npm run check:mta
-
-node scripts/tlc/prepare-sources.mjs
-npm run process:tlc -- --all
-node scripts/validate/tlc-outputs.mjs
-
-npm run download:citibike
-npm run process:citibike
-npm test
+npm run process:all -- --rebuild --mta-snapshot data/snapshots/mta-t6yz-b64h-r1794512751.json.gz
 ```
 
-The geography downloader checks the included snapshots and retrieves the two official reference PDFs before unpacking the shape archive. MTA processing queries the official dataset for the fixed date range. Once that exact cache is populated, add `--offline` to replay the same MTA or TLC source requests without fetching again.
+This runs geography, MTA, TLC and Citi Bike in order, with validation and comparisons after each stage. Each run prints its `.cache/preprocessing/run-*/` directory, with rebuilt data under `data/` and detailed stage logs under `logs/`. The frozen release stays in place. Use `--plan` to see the selected stages, or `--stage geography`, `--stage mta`, `--stage tlc`, or `--stage citibike` for one stage. A TLC or Citi Bike stage run on its own uses the frozen geography. The TLC stage reuses validated source aggregates when available. Pass `--tlc-resume-from /path/to/staging` to use a prior local TLC staging run. Without aggregates, an explicit TLC rebuild scans the 24 cached inputs and may take substantially longer.
 
-The 24 TLC trip files are retrieved from the TLC source page or the official `https://d37ci6vzurychx.cloudfront.net/trip-data/` endpoint as `yellow_tripdata_YYYY-MM.parquet` and `fhvhv_tripdata_YYYY-MM.parquet`, for February through May in each of 2024, 2025, and 2026. The large Parquet inputs are external. The bootstrap command prepares March 2024 yellow taxi data for the cross-month regression, then the pipeline acquires the remaining files. If the DuckDB route cannot acquire the March 2026 HVFHV file, download the official file through TLC and run `node scripts/tlc/prepare-sources.mjs --local-march-2026 /path/to/fhvhv_tripdata_2026-03.parquet` before the full run. Run the TLC output validator after regeneration, when the per-source aggregates it checks are available.
+For a cold rebuild, prepare the missing inputs separately. These commands can use the network. Geography and Citi Bike also require `/usr/bin/unzip`.
 
-The large Citi Bike archives are external. The source policy permits use in noncommercial studies and restricts redistribution as a standalone dataset. The downloader retrieves [May 2024](https://s3.amazonaws.com/tripdata/202405-citibike-tripdata.zip), [May 2025](https://s3.amazonaws.com/tripdata/202505-citibike-tripdata.zip), and [May 2026](https://s3.amazonaws.com/tripdata/202605-citibike-tripdata.zip). MTA observations are retrieved by the bounded Socrata extractor, which uses only the source columns and aggregations needed for the study. See the [Citi Bike data use policy](https://www.citibikenyc.com/data-sharing-policy), [NYC Open Data policies](https://cityofnewyork.github.io/opendatatsm/publicpolicies.html), and [Open NY terms](https://data.ny.gov/d/77gx-ii52) for source terms.
+| Input | Setup |
+| --- | --- |
+| DuckDB extensions | `npm run setup:duckdb` |
+| TLC cached projections | `npm run prepare:tlc` |
+| Citi Bike May archives | `npm run download:citibike` |
+
+The six frozen geography inputs are included in the repository. TLC setup is bounded to the official February–May Parquet files for yellow taxi and HVFHV in 2024, 2025 and 2026. If the March 2026 HVFHV file cannot be fetched, obtain that official Parquet from TLC and run `node scripts/tlc/prepare-sources.mjs --local-march-2026 /path/to/fhvhv_tripdata_2026-03.parquet`, then rerun setup. Citi Bike setup is bounded to the May 2024, 2025 and 2026 NYC archives. These external inputs require several gigabytes of disk space. If current sources differ from the frozen release, the comparison reports the affected outputs and retains the isolated run for review. [TLC records](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page) · [Citi Bike data policy](https://www.citibikenyc.com/data-sharing-policy) · [Open NY terms](https://data.ny.gov/d/77gx-ii52)
 
 ## Milestone Reports
 
 - [Milestone 2 — Data Analysis and Visualization Sketches](milestones/M2/InfoVizards_Milestone2_Report.pdf)
 - [Milestone 3 — First Working Draft](milestones/M3/InfoVizards_Milestone3_Report.pdf)
+- [Milestone 4 — Complete Project Article](milestones/M4/InfoVizards_Milestone4_Report.pdf)
 
 ## AI Assistance
 
-We used OpenAI Codex to implement and debug preprocessing and Observable code, write tests and validation scripts.
+The project planning, interpretation of the visualizations, and initial report draft were our own work. We used OpenAI Codex (Sol and Luna configurations) to implement and debug preprocessing and Observable code, write tests and validation scripts. Codex provided substantial assistance with technical implementation and troubleshooting, while we chose the research questions and methodology, reviewed the outputs, and wrote the observations and interpretations ourselves. ChatGPT also helped with formatting and editing this PDF; it did not generate the numerical findings or conclusions.

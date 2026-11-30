@@ -7,7 +7,16 @@ METHODOLOGY_AUDIT.md
 planning/
 PROMPTS.md
 reference-docs/
-milestones/
+/milestones/*
+!/milestones/M2/
+!/milestones/M3/
+!/milestones/M4/
+/milestones/M2/*
+/milestones/M3/*
+/milestones/M4/*
+!/milestones/M2/InfoVizards_Milestone2_Report.pdf
+!/milestones/M3/InfoVizards_Milestone3_Report.pdf
+!/milestones/M4/InfoVizards_Milestone4_Report.pdf
 
 # Raw data and local analytical state.
 data/raw/

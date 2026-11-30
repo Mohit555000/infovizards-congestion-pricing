@@ -31,4 +31,15 @@ assert.equal(new Set(tlc.sources.map(file => file.url)).size, 24);
 for (const file of tlc.files) {
   assert.equal(sha256(await bytes('data/processed/tlc/' + file.path)), file.sha256, file.path);
 }
-console.log(`Verified ${notebook.files.length} Observable attachments, ${snapshots.length} original geography files and ${tlc.files.length} TLC release tables.`);
+const regrouping = tlc.q5_regrouping;
+if (regrouping) {
+  for (const input of [regrouping.source, regrouping.boundary_review]) {
+    assert.equal(sha256(await bytes(input.path)), input.sha256, input.path);
+  }
+  assert.equal(sha256(await bytes('data/processed/tlc/geography-status.json')), regrouping.geography_ledger_sha256);
+}
+const mtaArchive = 'mta-t6yz-b64h-r1794512751.json.gz';
+const snapshotPath = 'data/snapshots/' + mtaArchive;
+const checksum = (await bytes(snapshotPath + '.sha256')).toString().trim();
+assert.equal(checksum, `${sha256(await bytes(snapshotPath))}  ${mtaArchive}`, mtaArchive);
+console.log(`Verified ${notebook.files.length} Observable attachments, ${snapshots.length} original geography files, ${tlc.files.length} TLC release tables, and the MTA snapshot checksum.`);

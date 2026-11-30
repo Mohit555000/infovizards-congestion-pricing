@@ -13,7 +13,8 @@ const privatePaths = [
   'AGENTS.md', 'PLAN.md', 'STATUS.md', 'DECISIONS.md', 'PROMPTS.md', 'METHODOLOGY_AUDIT.md',
   'notebooks/nyc-congestion-pricing.html', 'notebooks/files/q1.mjs',
   'src/viz/q1.mjs', 'scripts/notebooks/package-q1.mjs', 'data/processed/tlc/sources/probe.parquet',
-  'reference-docs/probe.pdf', 'milestones/probe.pdf', 'data/raw/probe.csv',
+  'reference-docs/probe.pdf', 'milestones/probe.pdf', 'milestones/M3/InfoVizards_Milestone3_Report_Final.pdf',
+  'milestones/M4/draft.pdf', 'data/raw/probe.csv',
   'node_modules/probe/index.js', '.cache/npm/probe', '.npm/probe',
   '.observable/cache/probe', 'notebooks/.observable/cache/probe',
   '.tools/probe', '.local/probe', 'tmp/probe', 'coverage/probe', 'dist/probe',
@@ -28,7 +29,9 @@ const publicPaths = [
   '.nvmrc', '.node-version', 'src/tlc/processing.mjs',
   'scripts/validate/environment.mjs', 'scripts/validate/git-safety.mjs',
   'tests/dependencies.test.mjs', 'notebooks/files/q1_mta_daily.json',
-  'data/processed/.gitkeep', 'data/geo/.gitkeep'
+  'data/processed/.gitkeep', 'data/geo/.gitkeep',
+  'milestones/M2/InfoVizards_Milestone2_Report.pdf', 'milestones/M3/InfoVizards_Milestone3_Report.pdf',
+  'milestones/M4/InfoVizards_Milestone4_Report.pdf', 'data/snapshots/mta-t6yz-b64h-r1794512751.json.gz'
 ];
 const failures = [];
 

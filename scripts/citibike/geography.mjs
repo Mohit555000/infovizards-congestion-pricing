@@ -2,7 +2,7 @@ import {DuckDBInstance}from'@duckdb/node-api';
 import{readFile,writeFile,mkdir}from'node:fs/promises';
 import{csvParse,csvFormat,geoArea,geoContains,geoMercator,geoPath}from'd3';
 const root=process.cwd(),out=root+'/data/geo/v1';await mkdir(out,{recursive:true});
-const db=await DuckDBInstance.create(':memory:',{extension_directory:root+'/.cache/tlc/extensions'});const c=await db.connect();
+const db=await DuckDBInstance.create(':memory:',{extension_directory:root+'/.cache/tlc/extensions',autoinstall_known_extensions:'false',autoload_known_extensions:'false'});const c=await db.connect();
 const rows=async s=>(await c.runAndReadAll(s)).getRowObjectsJson();
 try{
  await c.run('LOAD spatial');

@@ -3,10 +3,13 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {DuckDBInstance} from '@duckdb/node-api';
 import {acquire, importLocal} from '../../src/tlc/source.mjs';
+import {sourceTasks} from '../../src/tlc/methods.mjs';
 
 const args = process.argv.slice(2);
-if (args.length && (args.length !== 2 || args[0] !== '--local-march-2026' || !args[1])) {
-  throw new Error('Usage: node scripts/tlc/prepare-sources.mjs [--local-march-2026 FILE]');
+const all = args.length === 1 && args[0] === '--all';
+const local = args.length === 2 && args[0] === '--local-march-2026' && args[1];
+if (args.length && !all && !local) {
+  throw new Error('Usage: node scripts/tlc/prepare-sources.mjs [--all | --local-march-2026 FILE]');
 }
 const cache = fileURLToPath(new URL('../../.cache/tlc/', import.meta.url));
 const tempDirectory = path.join(cache, 'tmp');
@@ -21,15 +24,23 @@ const db = await DuckDBInstance.create(':memory:', {
 });
 const connection = await db.connect();
 try {
-  if (args.length) {
+  if (local) {
     await importLocal(connection, cache, 'fhvhv', '2026-03', args[1]);
     console.log('Prepared local March 2026 HVFHV source.');
   } else {
     await connection.run('LOAD httpfs');
     await connection.run('SET http_timeout=60');
     await connection.run('SET http_retries=0');
-    await acquire(connection, cache, 'yellow', '2024-03', false);
-    console.log('Prepared March 2024 yellow taxi source for the cross-month regression.');
+    const tasks = all ? sourceTasks() : [{ service: 'yellow', month: '2024-03' }];
+    for (const [i, { service, month }] of tasks.entries()) {
+      console.log(`[${i + 1}/${tasks.length}] TLC input: ${service} ${month}`);
+      try {
+        const result = await acquire(connection, cache, service, month, false);
+        console.log(`${result.cache_reused ? 'Verified cache' : 'Prepared source'}: ${result.file}`);
+      } catch (error) {
+        throw new Error(`TLC input ${service} ${month}: ${error.message}`, { cause: error });
+      }
+    }
   }
 } finally {
   connection.closeSync();

@@ -1,0 +1,181 @@
+{
+  "version": "q5-tlc-boundary-v2-2026-11-29",
+  "snapshot_date": "2026-11-15",
+  "crs": "EPSG:2263 NAD83 / New York Long Island (US survey foot)",
+  "meters_per_us_survey_foot": 0.304800609601219,
+  "sources": [
+    {
+      "dataset": "TLC taxi-zone shapefile",
+      "url": "https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page",
+      "source_file": "data/source/geography/zones.zip",
+      "sha256": "f6d711917bb4340f8f644d5366c51665489eb2d426dd1a4a55677721ae5adf17"
+    },
+    {
+      "dataset": "MTA CBD taxi zones",
+      "url": "https://data.ny.gov/d/yfdc-w5jh",
+      "source_file": "data/source/geography/cbd-zones.json",
+      "sha256": "dbca67b87be78f77628f6252de6954dd1918b985783205ee6b600a9a5a063094"
+    },
+    {
+      "dataset": "MTA advisory CRZ geofence",
+      "url": "https://data.ny.gov/d/srxy-5nxn",
+      "source_file": "data/source/geography/geofence.json",
+      "sha256": "4eafaf98ba6ca53f7271777dc948d7d2e8c93eb3f3fcb9838bf169db8a659768"
+    },
+    {
+      "dataset": "NYC Parks Central Park",
+      "url": "https://www.nycgovparks.org/parks/central-park"
+    }
+  ],
+  "rules": {
+    "north": "Nonmember Manhattan neighborhood with more than one US survey foot of shared edge with the official CBD taxi-zone union, positive advisory overlap covering less than half its area, and an interior representative point outside the advisory polygon.",
+    "river": "Nonmember Brooklyn or Queens zone with zero advisory overlap and a positive minimum polygon distance of at most 500 m to both the official CBD taxi-zone union and the advisory geofence.",
+    "scope": "The ten legacy candidates only. These are study-specific whole-zone endpoint categories. The 500 m threshold is operational."
+  },
+  "measurements": [
+    {
+      "id": 33,
+      "zone": "Brooklyn Heights",
+      "borough": "Brooklyn",
+      "valid_geometry": true,
+      "empty_geometry": false,
+      "valid_taxi_union": true,
+      "valid_geofence": true,
+      "edge_m": 0,
+      "taxi_distance_m": 431.49397573685735,
+      "advisory_distance_m": 251.23848401773176,
+      "advisory_overlap_pct": 0,
+      "representative_inside": false
+    },
+    {
+      "id": 34,
+      "zone": "Brooklyn Navy Yard",
+      "borough": "Brooklyn",
+      "valid_geometry": true,
+      "empty_geometry": false,
+      "valid_taxi_union": true,
+      "valid_geofence": true,
+      "edge_m": 0,
+      "taxi_distance_m": 418.6724696354964,
+      "advisory_distance_m": 387.75125397572145,
+      "advisory_overlap_pct": 0,
+      "representative_inside": false
+    },
+    {
+      "id": 43,
+      "zone": "Central Park",
+      "borough": "Manhattan",
+      "valid_geometry": true,
+      "empty_geometry": false,
+      "valid_taxi_union": true,
+      "valid_geofence": true,
+      "edge_m": 808.0229347823665,
+      "taxi_distance_m": 0,
+      "advisory_distance_m": 0,
+      "advisory_overlap_pct": 0.9248547978108996,
+      "representative_inside": false
+    },
+    {
+      "id": 66,
+      "zone": "DUMBO/Vinegar Hill",
+      "borough": "Brooklyn",
+      "valid_geometry": true,
+      "empty_geometry": false,
+      "valid_taxi_union": true,
+      "valid_geofence": true,
+      "edge_m": 0,
+      "taxi_distance_m": 434.4004016364025,
+      "advisory_distance_m": 298.7656376336018,
+      "advisory_overlap_pct": 0,
+      "representative_inside": false
+    },
+    {
+      "id": 140,
+      "zone": "Lenox Hill East",
+      "borough": "Manhattan",
+      "valid_geometry": true,
+      "empty_geometry": false,
+      "valid_taxi_union": true,
+      "valid_geofence": true,
+      "edge_m": 308.05806702275896,
+      "taxi_distance_m": 0,
+      "advisory_distance_m": 0,
+      "advisory_overlap_pct": 1.583830330522881,
+      "representative_inside": false
+    },
+    {
+      "id": 141,
+      "zone": "Lenox Hill West",
+      "borough": "Manhattan",
+      "valid_geometry": true,
+      "empty_geometry": false,
+      "valid_taxi_union": true,
+      "valid_geofence": true,
+      "edge_m": 337.6979671152753,
+      "taxi_distance_m": 0,
+      "advisory_distance_m": 0,
+      "advisory_overlap_pct": 4.975514502946263,
+      "representative_inside": false
+    },
+    {
+      "id": 142,
+      "zone": "Lincoln Square East",
+      "borough": "Manhattan",
+      "valid_geometry": true,
+      "empty_geometry": false,
+      "valid_taxi_union": true,
+      "valid_geofence": true,
+      "edge_m": 618.4933407099227,
+      "taxi_distance_m": 0,
+      "advisory_distance_m": 0,
+      "advisory_overlap_pct": 14.13975021848033,
+      "representative_inside": false
+    },
+    {
+      "id": 143,
+      "zone": "Lincoln Square West",
+      "borough": "Manhattan",
+      "valid_geometry": true,
+      "empty_geometry": false,
+      "valid_taxi_union": true,
+      "valid_geofence": true,
+      "edge_m": 660.2482500739327,
+      "taxi_distance_m": 0,
+      "advisory_distance_m": 0,
+      "advisory_overlap_pct": 12.593454773376715,
+      "representative_inside": false
+    },
+    {
+      "id": 145,
+      "zone": "Long Island City/Hunters Point",
+      "borough": "Queens",
+      "valid_geometry": true,
+      "empty_geometry": false,
+      "valid_taxi_union": true,
+      "valid_geofence": true,
+      "edge_m": 0,
+      "taxi_distance_m": 406.7548520854447,
+      "advisory_distance_m": 773.1557546880147,
+      "advisory_overlap_pct": 0,
+      "representative_inside": false
+    },
+    {
+      "id": 237,
+      "zone": "Upper East Side South",
+      "borough": "Manhattan",
+      "valid_geometry": true,
+      "empty_geometry": false,
+      "valid_taxi_union": true,
+      "valid_geofence": true,
+      "edge_m": 621.8350041617214,
+      "taxi_distance_m": 0,
+      "advisory_distance_m": 0,
+      "advisory_overlap_pct": 6.896347810608713,
+      "representative_inside": false
+    }
+  ],
+  "unresolved_reasons": {
+    "43": "NYC Parks places Central Park from 59th to 110th Street. The taxi zone spans the 60th Street boundary, and the available zone totals cannot distinguish trips to the southern edge from trips farther north in the park.",
+    "145": "The taxi-zone footprint is within 500 m, while the advisory geofence is beyond 500 m. The boundary choice changes its proximity classification."
+  }
+}

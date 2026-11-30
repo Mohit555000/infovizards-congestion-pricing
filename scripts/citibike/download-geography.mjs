@@ -1,6 +1,12 @@
 import {readFile, writeFile, mkdir} from 'node:fs/promises';
+import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
+const args = process.argv.slice(2);
+if (args.length && (args.length !== 1 || args[0] !== '--offline')) {
+  throw new Error('Usage: node scripts/citibike/download-geography.mjs [--offline]');
+}
+const offline = args.includes('--offline');
 const manifest = JSON.parse(await readFile('data/geo/v1/source-manifest.json'));
 const urls = {
   'zones.zip': 'https://d37ci6vzurychx.cloudfront.net/misc/taxi_zones.zip',
@@ -14,13 +20,22 @@ const urls = {
 };
 await mkdir('.cache/geo/official', {recursive: true});
 for (const item of manifest.snapshot_files) {
-  const url = urls[item.path.split('/').at(-1)];
+  const name = item.path.split('/').at(-1);
+  // The PDFs document the source but are not read by geography processing.
+  if (offline && name.endsWith('.pdf')) continue;
+  const url = urls[name];
   let bytes;
   try { bytes = await readFile(item.path); } catch (error) {
     if (error.code !== 'ENOENT') throw error;
-    const response = await fetch(url, {signal: AbortSignal.timeout(60000)});
-    if (!response.ok) throw new Error(`${response.status}: ${url}`);
-    bytes = Buffer.from(await response.arrayBuffer());
+    try {
+      bytes = await readFile(path.join('data/source/geography', name));
+    } catch (sourceError) {
+      if (sourceError.code !== 'ENOENT') throw sourceError;
+      if (offline) throw new Error(`Missing frozen geography input: data/source/geography/${name}`);
+      const response = await fetch(url, {signal: AbortSignal.timeout(60000)});
+      if (!response.ok) throw new Error(`${response.status}: ${url}`);
+      bytes = Buffer.from(await response.arrayBuffer());
+    }
   }
   if (bytes.length > 5000000 || createHash('sha256').update(bytes).digest('hex') !== item.sha256) {
     throw new Error(`Source snapshot changed: ${url}. Review and version before replacing.`);
@@ -29,4 +44,4 @@ for (const item of manifest.snapshot_files) {
 }
 execFileSync('/usr/bin/unzip', ['-tq', '.cache/geo/zones.zip']);
 execFileSync('/usr/bin/unzip', ['-oq', '.cache/geo/zones.zip', '-d', '.cache/geo/official']);
-console.log('Eight frozen official geography snapshots hash-verified; shapefile CRC verified.');
+console.log(`Verified ${offline ? 'six frozen geography inputs' : 'eight frozen geography snapshots'} and the shapefile archive CRC.`);

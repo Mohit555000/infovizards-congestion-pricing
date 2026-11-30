@@ -65,15 +65,15 @@
       "name": "q5_tlc_zone_group",
       "format": "json",
       "path": "q5_tlc_zone_group.json",
-      "rows": 432,
-      "sha256": "07de12168bb8a39229be6c921a3ad5d1fd823e385993b40e5825e553eb0b3ac1"
+      "rows": 576,
+      "sha256": "e6b4f78e847fe7d99b020a4ceec56f56c4f6cc30ce3892c6e04a27b95f46b643"
     },
     {
       "name": "q5_tlc_zone_group",
       "format": "csv",
       "path": "q5_tlc_zone_group.csv",
-      "rows": 432,
-      "sha256": "fa871035e06892f3d533aca400cf4a8d721ac60d5e9c788992f7f235d75d6ebd"
+      "rows": 576,
+      "sha256": "0bd19af266b6eb6e75f2d22e5febd85c0efef68b64f638e1d0589242c18c4eec"
     },
     {
       "name": "q7_tlc_origin_borough",
@@ -1738,5 +1738,20 @@
       "duplicates_removed": 0,
       "source_scan_count": 1
     }
-  ]
+  ],
+  "q5_regrouping": {
+    "geography_version": "q5-tlc-boundary-v2-2026-11-29",
+    "source": {
+      "path": "data/processed/tlc/q4_tlc_zone_change.json",
+      "sha256": "2d176232a7b7f51770cf4d8310b556618a1f58e3f2f4268a00c7f2c483b5b8e9",
+      "rows": 19224,
+      "run_id": "2026-11-15T17-25-00-825Z"
+    },
+    "boundary_review": {
+      "path": "data/geo/v1/q5-boundary-review.json",
+      "sha256": "fc535614d276baa0d4adea3c893a152ff5bae8b8ba081c65f5e3055a699e8e0b"
+    },
+    "geography_ledger_sha256": "fd0567481076430257cd407bef81b5587f025b7cb0f1f38f1f39d36f436ea50f",
+    "rows": 576
+  }
 }

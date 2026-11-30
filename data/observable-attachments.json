@@ -1,6 +1,6 @@
 {
   "notebook": "https://observablehq.com/@swati-singh/nyc-congestion-pricing-infovizards",
-  "version": 178,
+  "version": 227,
   "files": [
     {
       "path": "notebooks/files/q1_mta_daily.json",
@@ -59,14 +59,14 @@
     {
       "path": "notebooks/files/q5_tlc_zone_group.json",
       "source": "data/processed/tlc/q5_tlc_zone_group.json",
-      "bytes": 609732,
-      "sha256": "07de12168bb8a39229be6c921a3ad5d1fd823e385993b40e5825e553eb0b3ac1"
+      "bytes": 797346,
+      "sha256": "e6b4f78e847fe7d99b020a4ceec56f56c4f6cc30ce3892c6e04a27b95f46b643"
     },
     {
       "path": "notebooks/files/q5_geography_status.json",
       "source": "data/processed/tlc/geography-status.json",
-      "bytes": 4378,
-      "sha256": "a0e7498f707d1d9e9d0864a7043572dfe26d88530a8469474494f909d1b0365b"
+      "bytes": 4751,
+      "sha256": "fd0567481076430257cd407bef81b5587f025b7cb0f1f38f1f39d36f436ea50f"
     },
     {
       "path": "notebooks/files/q6_citibike_group_growth.json",
