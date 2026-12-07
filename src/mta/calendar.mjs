@@ -36,10 +36,16 @@ export function hourOccurrences(date, hour) {
 export function tollWindow(date, hour) {
   return hour >= (isoWeekday(date) <= 5 ? 5 : 9) && hour < 21 ? 'Peak' : 'Overnight';
 }
+export const LINCOLN_BUS_REROUTE_START = '2026-09-05';
 export function knownIssues(start, end = start, crossing = null, vehicleClass = null) {
   const flags = [];
   if (start <= '2025-05-08' && end >= '2025-04-07' && (!crossing || crossing === 'Queens Midtown Tunnel')) flags.push('midtown_equipment_issue_2025_04_07_to_05_08');
   if (start <= '2025-03-31' && end >= '2025-01-05' && (!vehicleClass || /^[23] -/.test(vehicleClass))) flags.push('class_2_3_historical_revision');
+  // Port Authority Midtown Bus Terminal construction rerouted buses leaving the Lincoln Tunnel
+  // (new entrance near W 40th St and Dyer Ave) from 2026-09-05. Lincoln bus entries roughly
+  // double from 2026-09-08 while other classes at the crossing do not, so treat this as a
+  // routing/detection change. Scoped to crossing-level rows only.
+  if (end >= LINCOLN_BUS_REROUTE_START && crossing === 'Lincoln Tunnel' && (!vehicleClass || vehicleClass === '4 - Buses')) flags.push('lincoln_bus_terminal_reroute_from_2026_09_05');
   return flags;
 }
 export function scope(start, end) {

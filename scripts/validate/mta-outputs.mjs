@@ -73,6 +73,17 @@ for (const row of tables.q3_mta_weekly_crossing_class) {
   if (valid) near(row.baseline_avg_weekly_entries, baseline.reduce((s, r) => s + Number(r[row.count_kind]), 0) / 4);
   else assert.equal(row.index_vs_launch, null);
   if (row.index_vs_launch !== null) near(row.index_vs_launch, row.entries / row.baseline_avg_weekly_entries * 100);
+  // Same-week-prior-year comparison, recomputed from independent DuckDB weekly sums.
+  if (row.yoy_pct !== null) {
+    assert.equal(row.yoy_status, 'comparable');
+    assert.equal(Date.parse(row.week_start) - Date.parse(row.yoy_reference_week_start), 364 * 86400000);
+    const ref = weekMap.get(JSON.stringify([row.yoy_reference_week_start, row.crossing, row.vehicle_class]));
+    assert.ok(ref && Number(ref.days) === 7 && row.n_complete_days === 7);
+    assert.equal(row.yoy_reference_entries, Number(ref[row.count_kind]));
+    near(row.yoy_pct, 100 * (row.entries / row.yoy_reference_entries - 1));
+  } else assert.notEqual(row.yoy_status, 'comparable');
+  assert.equal(row.quality_flags.includes('lincoln_bus_terminal_reroute_from_2026_09_05'),
+    row.crossing === 'Lincoln Tunnel' && row.vehicle_class === '4 - Buses' && row.week_end >= '2026-09-05');
   if (row.share_of_class_pct !== null) {
     const key = JSON.stringify([row.week_start, row.vehicle_class, row.count_kind]);
     shares.set(key, (shares.get(key) ?? 0) + row.share_of_class_pct);
@@ -94,7 +105,7 @@ for (const row of tables.q7_mta_region_month) {
     near(row.yoy_pct, 100 * (row.avg_daily_entries / ref.avg_daily_entries - 1));
   }
 }
-const report = { validated_at: new Date().toISOString(), range, checks: ['all output SHA256 and byte lengths', 'all CSV/JSON cell equivalence', 'all four product primary keys', 'seven consecutive-day arithmetic', 'independent hour-weekday means and exposure', 'daily reference labels and ratio arithmetic', 'independent DuckDB Monday-week counts', 'all launch-reference means and indices', 'class shares sum to100', 'four-launch-index mean100', 'complete-month reference ratios'],
+const report = { validated_at: new Date().toISOString(), range, checks: ['all output SHA256 and byte lengths', 'all CSV/JSON cell equivalence', 'all four product primary keys', 'seven consecutive-day arithmetic', 'independent hour-weekday means and exposure', 'daily reference labels and ratio arithmetic', 'independent DuckDB Monday-week counts', 'all launch-reference means and indices', 'same-week-prior-year references and ratios', 'Lincoln bus reroute flag scope','class shares sum to100', 'four-launch-index mean100', 'complete-month reference ratios'],
   status: 'passed', files: manifest.files.length, official_daily_controls: manifest.validation.official_daily_controls,
   complete_dates: manifest.coverage.complete_dates, baseline_complete_series: manifest.coverage.baseline_complete_series };
 const reportDirectory = path.join(root, '.cache/mta/runs', range);

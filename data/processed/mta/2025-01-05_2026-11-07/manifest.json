@@ -2,8 +2,8 @@
   "run_id": "mta-2025-01-05-2026-11-07-r1794512751-v1.1.0",
   "execution_mode": "offline_replay",
   "schema_version": "1.1.0",
-  "extraction_started_at": "2026-11-15T05:23:48.631Z",
-  "extraction_finished_at": "2026-11-15T05:23:52.462Z",
+  "extraction_started_at": "2026-12-07T16:10:04.305Z",
+  "extraction_finished_at": "2026-12-07T16:10:13.961Z",
   "source": "https://data.ny.gov/api/views/t6yz-b64h.json",
   "source_revision": 1794512751,
   "source_table_id": 19750817,
@@ -130,14 +130,14 @@
     {
       "filename": "q3_mta_weekly_crossing_class.json",
       "rows": 13968,
-      "bytes": 9333337,
-      "sha256": "5b32ac9e06310887d5f2c0ea0e098372b2ecad71ba468774457a972e07cacaca"
+      "bytes": 11286219,
+      "sha256": "9db4d199c342e816b3c29ff8e1f87385e7f4c40985e8adc4f4751e7b269d1700"
     },
     {
       "filename": "q3_mta_weekly_crossing_class.csv",
       "rows": 13968,
-      "bytes": 2844109,
-      "sha256": "c63d69f655f28660ffacddcf8ebca0197feebb556b1bbe68d3a8c3ac9f397ddb"
+      "bytes": 3286653,
+      "sha256": "d0a138f162a14a2079917341b57b6f4d3e798f914d9f920f296697a084eb8b2b"
     },
     {
       "filename": "q7_mta_region_month.json",

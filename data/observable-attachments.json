@@ -29,8 +29,8 @@
     {
       "path": "notebooks/files/q3_mta_weekly_crossing_class.json",
       "source": "data/processed/mta/2025-01-05_2026-11-07/q3_mta_weekly_crossing_class.json",
-      "bytes": 9333337,
-      "sha256": "5b32ac9e06310887d5f2c0ea0e098372b2ecad71ba468774457a972e07cacaca"
+      "bytes": 11286219,
+      "sha256": "9db4d199c342e816b3c29ff8e1f87385e7f4c40985e8adc4f4751e7b269d1700"
     },
     {
       "path": "notebooks/files/q4_zone_mapping.json",
