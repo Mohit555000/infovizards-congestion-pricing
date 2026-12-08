@@ -50,12 +50,12 @@ To preview locally from a clone, use Node.js 24 LTS and npm. Copy the HTML and i
 
 ```sh
 mkdir -p .cache/milestone-5-preview
-cp 'notebooks/NYC Congestion Pricing_ Changes in Urban Mobility.html' .cache/milestone-5-preview/
+cp 'notebooks/NYC Congestion Pricing_ Changes in Urban Mobility.html' .cache/milestone-5-preview/index.html
 cp notebooks/files/q[1-7]_* .cache/milestone-5-preview/
 npx --yes --package=@observablehq/notebook-kit@2.12.0 notebooks preview --root .cache/milestone-5-preview
 ```
 
-Open the local URL printed by [Observable Notebook Kit](https://observablehq.github.io/notebook-kit/kit) and select the notebook. The first run downloads the Notebook Kit runtime. The JavaScript export is an Observable runtime module for embedding or inspection.
+Open the local URL printed by [Observable Notebook Kit](https://observablehq.github.io/notebook-kit/kit) to view the notebook. The first run downloads the Notebook Kit runtime. The JavaScript export is an Observable runtime module for embedding or inspection.
 
 ## Key Findings
 
@@ -103,7 +103,7 @@ Each rebuild prints its output location under `.cache/preprocessing/` and compar
 | [Milestone 2 — Data Analysis and Visualization Sketches](milestones/M2/InfoVizards_Milestone2_Report.pdf) | [`6002ff0`](https://github.com/Mohit555000/infovizards-congestion-pricing/commit/6002ff01a3821b5e72c3d9c4e06cf3963e50f8a9), report archive |
 | [Milestone 3 — First Working Draft](milestones/M3/InfoVizards_Milestone3_Report.pdf) | [`0ead206`](https://github.com/Mohit555000/infovizards-congestion-pricing/commit/0ead206388f1378e5a818887dc37a60be0684261), submitted report and code snapshot |
 | [Milestone 4 — Complete Project Article](milestones/M4/InfoVizards_Milestone4_Report.pdf) | [`8fd1480`](https://github.com/Mohit555000/infovizards-congestion-pricing/commit/8fd148056920adc6e5b0d2ee5ce0c6aaaf15a0ae), submitted report and code snapshot |
-| [Milestone 5 — Final Summary Write-up](milestones/M5/InfoVizards_Milestone5_Report.pdf) | [`milestone-5`](https://github.com/Mohit555000/infovizards-congestion-pricing/tree/milestone-5), final submission |
+| [Milestone 5 — Final Summary Write-up](milestones/M5/InfoVizards_Milestone5_Report.pdf) | [`milestone-5-final`](https://github.com/Mohit555000/infovizards-congestion-pricing/tree/milestone-5-final), final submission |
 
 The M2 reference archives the sketches alongside later project code. M3 and M4 retain their Git snapshots and notebook attachments. The exported notebook source is included at M5.
 
