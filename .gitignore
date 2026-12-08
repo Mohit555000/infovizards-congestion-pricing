@@ -11,12 +11,15 @@ reference-docs/
 !/milestones/M2/
 !/milestones/M3/
 !/milestones/M4/
+!/milestones/M5/
 /milestones/M2/*
 /milestones/M3/*
 /milestones/M4/*
+/milestones/M5/*
 !/milestones/M2/InfoVizards_Milestone2_Report.pdf
 !/milestones/M3/InfoVizards_Milestone3_Report.pdf
 !/milestones/M4/InfoVizards_Milestone4_Report.pdf
+!/milestones/M5/InfoVizards_Milestone5_Report.pdf
 
 # Raw data and local analytical state.
 data/raw/
@@ -61,6 +64,8 @@ secrets/
 *.md
 !/README.md
 /notebooks/*
+!/notebooks/NYC Congestion Pricing_ Changes in Urban Mobility.html
+!/notebooks/NYC Congestion Pricing_ Changes in Urban Mobility.js
 !/notebooks/files/
 /notebooks/files/*
 !/notebooks/files/q[1-7]_*.csv

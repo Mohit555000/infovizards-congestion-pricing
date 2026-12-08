@@ -30,6 +30,8 @@ New York City began tolling vehicles entering Manhattan’s Congestion Relief Zo
 | [NYC TLC trip records](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page) | Yellow taxi and high-volume for-hire vehicle (HVFHV) endpoints in March–May 2024, 2025, and 2026. |
 | [Citi Bike trip histories](https://citibikenyc.com/system-data) | NYC ride starts in May 2024, 2025, and 2026. |
 
+The original TLC Parquet files and Citi Bike ZIP archives are available from the source sites above. Their size keeps them out of GitHub. If the TLC CDN blocks the March 2026 HVFHV file, download the official Parquet manually and run `npm run process:all -- --stage tlc --local-march-2026 /path/to/file.parquet`. Citi Bike archives are checked against the frozen manifest. The bundled MTA API-response snapshot supports offline replay without an API token. See **How to Run** for its coverage.
+
 Geography uses [TLC taxi-zone polygons](https://data.cityofnewyork.us/Transportation/NYC-Taxi-Zones/8meu-9t5y/about_data), [MTA CBD taxi-zone membership](https://data.ny.gov/d/yfdc-w5jh), and the [MTA advisory geofence](https://data.ny.gov/d/srxy-5nxn). [Citi Bike data policy](https://www.citibikenyc.com/data-sharing-policy) · [Open NY terms](https://data.ny.gov/d/77gx-ii52)
 
 ## Data Processing and Methodology
@@ -41,6 +43,19 @@ Geography uses [TLC taxi-zone polygons](https://data.cityofnewyork.us/Transporta
 ## Interactive Visualizations
 
 Brush the date range in Q1 to set the complete weeks or months available in later views. Use the chart controls to switch comparisons, hover or select marks for exact counts, and zoom or pan the Citi Bike station map.
+
+The final Observable revision is [601](https://observablehq.com/@swati-singh/nyc-congestion-pricing-infovizards@601). The [HTML notebook](notebooks/NYC%20Congestion%20Pricing_%20Changes%20in%20Urban%20Mobility.html) and [JavaScript source](notebooks/NYC%20Congestion%20Pricing_%20Changes%20in%20Urban%20Mobility.js) are its exports.
+
+To preview locally from a clone, use Node.js 24 LTS and npm. Copy the HTML and its attachments into one preview directory so the export can resolve the attachment names.
+
+```sh
+mkdir -p .cache/milestone-5-preview
+cp 'notebooks/NYC Congestion Pricing_ Changes in Urban Mobility.html' .cache/milestone-5-preview/
+cp notebooks/files/q[1-7]_* .cache/milestone-5-preview/
+npx --yes --package=@observablehq/notebook-kit@2.12.0 notebooks preview --root .cache/milestone-5-preview
+```
+
+Open the local URL printed by [Observable Notebook Kit](https://observablehq.github.io/notebook-kit/kit) and select the notebook. The first run downloads the Notebook Kit runtime. The JavaScript export is an Observable runtime module for embedding or inspection.
 
 ## Key Findings
 
@@ -76,16 +91,69 @@ Each rebuild prints its output location under `.cache/preprocessing/` and compar
 | Path | Contents |
 | --- | --- |
 | `data/` | Processed datasets, source geography, manifests, and the MTA snapshot |
+| `notebooks/` | Published Observable HTML notebook and JavaScript export |
 | `notebooks/files/` | The 16 data attachments used in Observable |
 | `scripts/`, `src/`, `tests/` | Processing, validation, and tests |
-| `milestones/` | Submitted reports |
+| `milestones/` | Submitted reports for Milestones 2–5 |
 
-## Milestone Reports
+## Milestone Reports and Code Versions
 
-- [Milestone 2 — Data Analysis and Visualization Sketches](milestones/M2/InfoVizards_Milestone2_Report.pdf)
-- [Milestone 3 — First Working Draft](milestones/M3/InfoVizards_Milestone3_Report.pdf)
-- [Milestone 4 — Complete Project Article](milestones/M4/InfoVizards_Milestone4_Report.pdf)
+| Report | Git reference |
+| --- | --- |
+| [Milestone 2 — Data Analysis and Visualization Sketches](milestones/M2/InfoVizards_Milestone2_Report.pdf) | [`6002ff0`](https://github.com/Mohit555000/infovizards-congestion-pricing/commit/6002ff01a3821b5e72c3d9c4e06cf3963e50f8a9), report archive |
+| [Milestone 3 — First Working Draft](milestones/M3/InfoVizards_Milestone3_Report.pdf) | [`0ead206`](https://github.com/Mohit555000/infovizards-congestion-pricing/commit/0ead206388f1378e5a818887dc37a60be0684261), submitted report and code snapshot |
+| [Milestone 4 — Complete Project Article](milestones/M4/InfoVizards_Milestone4_Report.pdf) | [`8fd1480`](https://github.com/Mohit555000/infovizards-congestion-pricing/commit/8fd148056920adc6e5b0d2ee5ce0c6aaaf15a0ae), submitted report and code snapshot |
+| [Milestone 5 — Final Summary Write-up](milestones/M5/InfoVizards_Milestone5_Report.pdf) | [`milestone-5`](https://github.com/Mohit555000/infovizards-congestion-pricing/tree/milestone-5), final submission |
 
-## AI Assistance
+The M2 reference archives the sketches alongside later project code. M3 and M4 retain their Git snapshots and notebook attachments. The exported notebook source is included at M5.
 
-The project planning, interpretation of the visualizations, and initial report draft were our own work. We used OpenAI Codex (Sol and Luna configurations) to implement and debug preprocessing and Observable code, and to write tests and validation scripts. Codex provided substantial technical assistance. We chose the research questions and methodology, reviewed the outputs, and wrote the observations and interpretations. ChatGPT helped format and edit the project report. The numerical findings and conclusions came from the team’s analysis.
+## Poster
+
+The final poster will be added to this repository before December 10 at 11:59 p.m. Eastern time.
+
+## [AI Use Disclosure](https://observablehq.com/@swati-singh/nyc-congestion-pricing-infovizards#ai-use-disclosure)
+
+The research questions, choice of datasets, methodology, geographic classifications, visualization designs, and analytical observations across Milestones 2–4 were developed by the team. AI tools were used to assist with data processing, validation, visualization implementation, documentation, research, editing, and report preparation. Each team member used different AI tools to support distinct areas of the project.
+
+### [OpenAI Codex (Sol and Luna configurations) — Swati Singh](https://observablehq.com/@swati-singh/nyc-congestion-pricing-infovizards#open-ai-codex-sol-and-luna-configurations-swati-singh)
+
+**Data preprocessing and pipeline implementation**
+
+- Files: `scripts/mta/`, `scripts/tlc/`, `scripts/citibike/`, `scripts/preprocess/`, and the processing modules in `src/`.
+- AI assistance: Codex drafted substantial portions of the data-processing code, including aggregation, date alignment, taxi-zone assignment, and Citi Bike data cleaning. It also assisted with debugging and refining the processing pipeline.
+- Team contribution: Swati contributed to defining the reference periods, entering-trip definition, geographic classification rules, and data-cleaning requirements. The team reviewed the implementation and checked the outputs through automated validation and spot checks against source data.
+
+**Validation and testing**
+
+- Files: `scripts/validate/` and `tests/`.
+- AI assistance: Codex drafted validation scripts and unit tests to check the consistency and reliability of the processed datasets.
+- Team contribution: Swati contributed to defining validation criteria and reviewing test results. The validation process independently recomputes outputs using DuckDB and verifies file checksums. The submitted datasets were checked using npm run check.
+
+### [ChatGPT — Saakshi Narayan](https://observablehq.com/@swati-singh/nyc-congestion-pricing-infovizards#chat-gpt-saakshi-narayan)
+
+**Interactive notebook and D3 visualization implementation**
+
+- AI assistance: ChatGPT assisted with the implementation, refinement, and debugging of interactive visualization components in the Observable notebook, including chart layouts, visual encodings, tooltips, filters, and interactive behaviors.
+- Areas supported: Visualization implementation across the research questions, including time-series comparisons, hourly activity patterns, vehicle-class comparisons, geographic distributions, taxi-zone analysis, and Citi Bike station visualizations.
+- Team contribution: Saakshi contributed to translating the team’s Milestone 2 visualization sketches and analytical requirements into interactive notebook components. The team selected the chart types, visual encodings, colors, layouts, and interaction requirements, reviewed the implementations, tested the charts in Observable, and compared displayed values against the processed datasets.
+
+**Documentation and project presentation**
+
+- AI assistance: ChatGPT assisted with formatting and editing the Milestone 4 report and project README, improving clarity, consistency, and organization.
+- Team contribution: Saakshi contributed to organizing the project documentation and refining the presentation of the team’s methodology, implementation, and findings. The original content, numerical findings, and interpretations were developed and reviewed by the team.
+
+### [Claude (Anthropic, Claude Opus 5.5) — Mohit Gangwani](https://observablehq.com/@swati-singh/nyc-congestion-pricing-infovizards#claude-anthropic-claude-opus-5-5-mohit-gangwani)
+
+**Research, report development, and analytical interpretation**
+
+- AI assistance: Claude assisted with drafting Sections 1 (Problem Space and Motivation), 2 (Domain Questions), and 6 (Overall Findings and What They Mean) of the final report, along with the fixed-example notes. It also assisted with background research on toll rules, official first-year results, and the court ruling.
+- Team contribution: Mohit contributed to reviewing and developing the report’s discussion of the problem context, research questions, and overall findings. He checked background information against the linked sources, while the team reviewed the final write-up and verified that numerical findings were consistent with the notebook, processed datasets, and earlier milestone reports.
+
+**Final report preparation**
+
+- AI assistance: Claude assisted with PDF layout, formatting, and the preparation of the final report.
+- Team contribution: Mohit contributed to organizing the final report and refining its presentation. Claude was also used to assist with drafting portions of the Milestone 2 report.
+
+### [Overall Team Review](https://observablehq.com/@swati-singh/nyc-congestion-pricing-infovizards#overall-team-review)
+
+All AI-assisted outputs were reviewed by the team. The research questions, dataset selection, methodology, analytical decisions, visualization concepts, and interpretation of results remained team-driven. Numerical findings were derived from the team’s processed datasets, Observable notebook, and earlier milestone reports. Team members independently reviewed the relevant implementations, sources, and written content before submission.
