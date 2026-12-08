@@ -111,11 +111,11 @@ The M2 reference archives the sketches alongside later project code. M3 and M4 r
 
 The final poster will be added to this repository before December 10 at 11:59 p.m. Eastern time.
 
-## [AI Use Disclosure](https://observablehq.com/@swati-singh/nyc-congestion-pricing-infovizards#ai-use-disclosure)
+## AI Use Disclosure
 
 The research questions, choice of datasets, methodology, geographic classifications, visualization designs, and analytical observations across Milestones 2–4 were developed by the team. AI tools were used to assist with data processing, validation, visualization implementation, documentation, research, editing, and report preparation. Each team member used different AI tools to support distinct areas of the project.
 
-### [OpenAI Codex (Sol and Luna configurations) — Swati Singh](https://observablehq.com/@swati-singh/nyc-congestion-pricing-infovizards#open-ai-codex-sol-and-luna-configurations-swati-singh)
+### OpenAI Codex (Sol and Luna configurations) — Swati Singh
 
 **Data preprocessing and pipeline implementation**
 
@@ -129,7 +129,7 @@ The research questions, choice of datasets, methodology, geographic classificati
 - AI assistance: Codex drafted validation scripts and unit tests to check the consistency and reliability of the processed datasets.
 - Team contribution: Swati contributed to defining validation criteria and reviewing test results. The validation process independently recomputes outputs using DuckDB and verifies file checksums. The submitted datasets were checked using npm run check.
 
-### [ChatGPT — Saakshi Narayan](https://observablehq.com/@swati-singh/nyc-congestion-pricing-infovizards#chat-gpt-saakshi-narayan)
+### ChatGPT — Saakshi Narayan
 
 **Interactive notebook and D3 visualization implementation**
 
@@ -142,7 +142,7 @@ The research questions, choice of datasets, methodology, geographic classificati
 - AI assistance: ChatGPT assisted with formatting and editing the Milestone 4 report and project README, improving clarity, consistency, and organization.
 - Team contribution: Saakshi contributed to organizing the project documentation and refining the presentation of the team’s methodology, implementation, and findings. The original content, numerical findings, and interpretations were developed and reviewed by the team.
 
-### [Claude (Anthropic, Claude Opus 5.5) — Mohit Gangwani](https://observablehq.com/@swati-singh/nyc-congestion-pricing-infovizards#claude-anthropic-claude-opus-5-5-mohit-gangwani)
+### Claude (Anthropic, Claude Opus 5.5) — Mohit Gangwani
 
 **Research, report development, and analytical interpretation**
 
@@ -154,6 +154,6 @@ The research questions, choice of datasets, methodology, geographic classificati
 - AI assistance: Claude assisted with PDF layout, formatting, and the preparation of the final report.
 - Team contribution: Mohit contributed to organizing the final report and refining its presentation. Claude was also used to assist with drafting portions of the Milestone 2 report.
 
-### [Overall Team Review](https://observablehq.com/@swati-singh/nyc-congestion-pricing-infovizards#overall-team-review)
+### Overall Team Review
 
 All AI-assisted outputs were reviewed by the team. The research questions, dataset selection, methodology, analytical decisions, visualization concepts, and interpretation of results remained team-driven. Numerical findings were derived from the team’s processed datasets, Observable notebook, and earlier milestone reports. Team members independently reviewed the relevant implementations, sources, and written content before submission.
