@@ -65,6 +65,17 @@ function grouped(rows, key) {
   for (const r of rows) { const k = key(r); if (!map.has(k)) map.set(k, []); map.get(k).push(r); }
   return map;
 }
+// Seasonally matched weekly comparison: the Monday-Sunday week 364 days earlier (also a Monday),
+// so weekday composition is identical. Complements the January launch-week index, which mixes
+// seasonal change into every later week.
+export function sameWeekPriorYear(r, ref, referenceWeek, start) {
+  const available = referenceWeek >= monday(start) && ref;
+  const valid = available && r.n_complete_days === 7 && ref.n_complete_days === 7;
+  return { yoy_reference_week_start: available ? referenceWeek : null,
+    yoy_reference_entries: valid ? ref.entries : null,
+    yoy_pct: valid ? pct(r.entries, ref.entries) : null,
+    yoy_status: !available ? 'unavailable_reference' : ref.n_complete_days !== 7 ? 'incomplete_reference' : r.n_complete_days !== 7 ? 'incomplete_post' : ref.entries === 0 ? 'zero_baseline' : 'comparable' };
+}
 export function trailing7(rows) {
   const byDate = new Map(rows.map((r) => [r.date, r]));
   return rows.map((r) => {
@@ -136,6 +147,8 @@ export function buildProducts(dailyInput, hourlyInput, { start, end, crossings, 
   const baselineStarts = ['2025-01-06', '2025-01-13', '2025-01-20', '2025-01-27'];
   const baseGroups = grouped(weekly.filter((r) => baselineStarts.includes(r.week_start)), (r) => JSON.stringify([r.crossing, r.vehicle_class, r.count_kind]));
   const classTotals = grouped(weekly, (r) => JSON.stringify([r.week_start, r.vehicle_class, r.count_kind]));
+  const weekKey = (week, r) => JSON.stringify([week, r.crossing, r.vehicle_class, r.count_kind]);
+  const weeklyMap = new Map(weekly.map((r) => [weekKey(r.week_start, r), r]));
   const q3 = weekly.map((r) => {
     const b = baseGroups.get(JSON.stringify([r.crossing, r.vehicle_class, r.count_kind])) ?? [];
     const count = b.filter((x) => x.n_complete_days === 7).length;
@@ -144,7 +157,8 @@ export function buildProducts(dailyInput, hourlyInput, { start, end, crossings, 
     const total = all.length === crossings.length && all.every((x) => x.n_complete_days === 7) ? sum(all, 'entries') : null;
     return { ...r, baseline_week_count: count, baseline_avg_weekly_entries: avg, index_vs_launch: r.n_complete_days === 7 && avg > 0 ? 100 * r.entries / avg : null,
       class_total_entries: total, share_of_class_pct: total > 0 && r.n_complete_days === 7 ? 100 * r.entries / total : null,
-      baseline_status: count !== 4 ? 'incomplete_reference' : avg === 0 ? 'zero_baseline' : 'complete_reference' };
+      baseline_status: count !== 4 ? 'incomplete_reference' : avg === 0 ? 'zero_baseline' : 'complete_reference',
+      ...sameWeekPriorYear(r, weeklyMap.get(weekKey(addDays(r.week_start, -364), r)), addDays(r.week_start, -364), start) };
   });
   const monthlyHours = grouped(hourCells, (r) => r.date.slice(0, 7));
   const q2 = [];

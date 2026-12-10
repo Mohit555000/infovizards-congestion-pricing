@@ -4,7 +4,7 @@ import { mkdtemp, readFile, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { SocrataClient } from '../src/mta/api.mjs';
-import { addDays, dates, isoWeekday, monday, dayHours, hourOccurrences, tollWindow, scope } from '../src/mta/calendar.mjs';
+import { addDays, dates, isoWeekday, monday, dayHours, hourOccurrences, tollWindow, scope, knownIssues } from '../src/mta/calendar.mjs';
 import { integer, parseSample, parseAggregate, trailing7, unique, buildProducts, validateDuplicateBlocks } from '../src/mta/transform.mjs';
 
 const testCache = new URL('../.cache/mta-tests/', import.meta.url);
@@ -187,4 +187,29 @@ test('valid repeated-hour multiplicities are retained and missing repeated block
   for (const cross of crossings) for (const cls of classes) for (let min = 0; min < 60; min += 10) rows.push({ toll_10_minute_block: `2025-11-02T01:${String(min).padStart(2, '0')}:00.000`, detection_group: cross.detection_group, vehicle_class: cls, n: '2' });
   assert.doesNotThrow(() => validateDuplicateBlocks(rows, '2025-11-02', '2025-11-02', crossings, classes));
   assert.throws(() => validateDuplicateBlocks(rows.slice(1), '2025-11-02', '2025-11-02', crossings, classes));
+});
+test('same-week-prior-year comparison uses the Monday 364 days earlier and requires two complete weeks', () => {
+  const { outputs } = fixture('2025-01-06', '2026-01-18', (d) => { for (const r of d) if (r.date === '2025-01-15' && r.crossing === 'Synthetic B') r.n_rows -= 1; });
+  const q3 = outputs.q3_mta_weekly_crossing_class.filter((r) => r.count_kind === 'crz');
+  const a = q3.find((r) => r.week_start === '2026-01-05' && r.crossing === 'Synthetic A');
+  const ref = q3.find((r) => r.week_start === '2025-01-06' && r.crossing === 'Synthetic A');
+  assert.equal(isoWeekday(a.yoy_reference_week_start), 1);
+  assert.equal(a.yoy_reference_week_start, '2025-01-06');
+  assert.equal(a.yoy_reference_entries, ref.entries);
+  assert.equal(a.yoy_pct, 100 * (a.entries - ref.entries) / ref.entries);
+  assert.equal(a.yoy_status, 'comparable');
+  // An incomplete reference week leaves the comparison unavailable rather than partial.
+  const b = q3.find((r) => r.week_start === '2026-01-12' && r.crossing === 'Synthetic B');
+  assert.equal(b.yoy_reference_week_start, '2025-01-13');
+  assert.equal(b.yoy_pct, null); assert.equal(b.yoy_reference_entries, null); assert.equal(b.yoy_status, 'incomplete_reference');
+  const first = q3.find((r) => r.week_start === '2025-01-06');
+  assert.equal(first.yoy_reference_week_start, null); assert.equal(first.yoy_status, 'unavailable_reference');
+});
+test('Lincoln bus reroute flag applies only to Lincoln Tunnel bus rows from 2026-09-05', () => {
+  const flag = 'lincoln_bus_terminal_reroute_from_2026_09_05';
+  assert.ok(knownIssues('2026-08-31', '2026-09-06', 'Lincoln Tunnel', '4 - Buses').includes(flag));
+  assert.ok(!knownIssues('2026-08-24', '2026-08-30', 'Lincoln Tunnel', '4 - Buses').includes(flag));
+  assert.ok(!knownIssues('2026-09-07', '2026-09-13', 'Lincoln Tunnel', '1 - Cars, Pickups and Vans').includes(flag));
+  assert.ok(!knownIssues('2026-09-07', '2026-09-13', 'Holland Tunnel', '4 - Buses').includes(flag));
+  assert.ok(!knownIssues('2026-09-07').includes(flag));
 });
