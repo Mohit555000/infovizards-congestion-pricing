@@ -95,6 +95,7 @@ Each rebuild prints its output location under `.cache/preprocessing/` and compar
 | `notebooks/files/` | The 16 data attachments used in Observable |
 | `scripts/`, `src/`, `tests/` | Processing, validation, and tests |
 | `milestones/` | Submitted reports for Milestones 2–5 |
+| `poster/` | Final poster as PDF and PNG |
 
 ## Milestone Reports and Code Versions
 
@@ -109,7 +110,9 @@ The M2 reference archives the sketches alongside later project code. M3 and M4 r
 
 ## Poster
 
-The final poster will be added to this repository before December 10 at 11:59 p.m. Eastern time.
+[![InfoVizards poster: NYC Congestion Pricing](poster/InfoVizards_Poster.png)](poster/InfoVizards_Poster.pdf)
+
+The final poster is available as a [print-ready PDF](poster/InfoVizards_Poster.pdf) and a [PNG image](poster/InfoVizards_Poster.png). Select the preview above to open the PDF.
 
 ## AI Use Disclosure
 
